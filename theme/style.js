@@ -45,7 +45,8 @@
     }
 
     function stripUrl(url) {
-        var parsed = new URL(url, location.href);
+        // Inline previews have no hierarchical document URL. This base is only used for comparison.
+        var parsed = new URL(url, 'https://package.invalid/');
         parsed.hash = '';
         parsed.search = '';
         return parsed.href;
@@ -89,7 +90,7 @@
     function hasActivities(page) {
         var data = window.exeSearchData;
         if (!data || !pages.length) return false;
-        var base = new URL('.', new URL(pages[0].link.href));
+        var base = stripUrl(pages[0].link.href);
         for (var id in data) {
             if (stripUrl(new URL(data[id].fileUrl, base)) !== stripUrl(page.link.href)) continue;
             return /typeGame|questionsData/.test(JSON.stringify(data[id].blocks || {}));
@@ -155,7 +156,7 @@
         var page = pageByNumber(parseInt(typed, 10));
         if (page && page !== current) {
             showEntry();
-            location.href = page.link.href;
+            page.link.click();
             return;
         }
         showEntry(!page);
@@ -321,7 +322,7 @@
             var link = { ArrowLeft: parts.red, ArrowRight: parts.blue }[event.key];
             if (!link || !link.href) return;
             event.preventDefault();
-            location.href = link.href;
+            link.click();
         });
         document.addEventListener('click', function (event) {
             if (!document.body.classList.contains('tt-index-open')) return;
